@@ -1,5 +1,5 @@
-.DS_Store
-Thumbs.db
 *.xpi
 *.zip
 web-ext-artifacts/
+.DS_Store
+Thumbs.db

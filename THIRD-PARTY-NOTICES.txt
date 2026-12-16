@@ -1,0 +1,17 @@
+Third-party runtime libraries used by the Audio Visualizer
+
+1. Sakuga VFX
+   Project: https://github.com/finktheartist/sakuga-vfx
+   Runtime file: https://raw.githubusercontent.com/finktheartist/sakuga-vfx/main/core.js
+   License: MIT (upstream repository)
+   Use: Native UI-control interaction effects only. Audio Canvas renderers do not depend on Sakuga.
+
+2. Anime.js
+   Project: https://github.com/juliangarnier/anime
+   Version: 5.0.1
+   Runtime module: https://cdn.jsdelivr.net/npm/animejs@5.0.1/dist/modules/index.js
+   License: MIT
+   Use: Optional interface timelines, stagger, spring-like feedback and Settings transitions.
+   A native browser animation fallback remains available.
+
+Neither library receives audio data. Audio analysis and rendering remain on-device.

@@ -1,17 +1,16 @@
 {
   "manifest_version": 3,
-  "name": "1812 — Local YouTube Audio Visualizer",
-  "version": "0.1.0",
-  "description": "A local-only YouTube audio visualizer. No servers, tracking, or third-party libraries.",
+  "name": "1812 \u2014 Firefox Audio Share (Research)",
+  "version": "0.1.46",
+  "description": "Experimental Firefox audio-share adapter for 1812. Not a supported public integration yet.",
   "permissions": [
     "activeTab",
     "scripting"
   ],
   "action": {
-    "default_title": "Open 1812 for this YouTube tab",
+    "default_title": "1812 Firefox audio-share research prototype",
     "default_icon": {
-      "48": "icons/1812-48.png",
-      "96": "icons/1812-96.png"
+      "48": "icons/1812-48.png"
     }
   },
   "background": {
@@ -21,7 +20,7 @@
   },
   "browser_specific_settings": {
     "gecko": {
-      "id": "1812@everistenoir.github.io",
+      "id": "1812@everistenoir.local",
       "strict_min_version": "149.0",
       "data_collection_permissions": {
         "required": [
@@ -30,18 +29,27 @@
       }
     }
   },
-  "web_accessible_resources": [
-    {
-      "resources": ["capture/analyzer-worklet.js"],
-      "matches": [
-        "https://youtube.com/*",
-        "https://www.youtube.com/*",
-        "https://music.youtube.com/*",
-        "https://m.youtube.com/*"
-      ]
-    }
-  ],
   "content_security_policy": {
     "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'"
-  }
+  },
+  "host_permissions": [
+    "http://localhost/*",
+    "https://localhost/*",
+    "http://127.0.0.1/*",
+    "https://127.0.0.1/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost/*",
+        "https://localhost/*",
+        "http://127.0.0.1/*",
+        "https://127.0.0.1/*"
+      ],
+      "js": [
+        "capture/local-page-webrtc-receiver.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
 }

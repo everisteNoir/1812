@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0711">
+  <meta name="description" content="A pink-led, on-device music visualizer with a fixed heart, expressive spectrum bars and bass-driven travelling waves.">
+  <title>1812 — Audio Visualizer</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="src/core/sakuga-motion-shim.js"></script>
+  <script defer src="https://raw.githubusercontent.com/finktheartist/sakuga-vfx/main/core.js" crossorigin="anonymous"></script>
+  <script defer src="src/core/sakuga-motion-restore.js"></script>
+  <script type="module" src="visualizer.js"></script>
+</head>
+<body data-app-mode="web">
+  <main class="app-shell">
+    <canvas id="visualizer" aria-label="Audio-reactive heart and frequency spectrum"></canvas>
+
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Audio visualizer home">
+        <span class="brand-symbol" aria-hidden="true">♥</span>
+        <span class="brand-divider"></span>
+        <span class="brand-subtitle">SOUND IN MOTION</span>
+      </a>
+      <div class="top-actions">
+        <span class="privacy-pill"><i></i> ON-DEVICE</span>
+        <span id="status" class="status-pill" data-state="idle"><i></i> WAITING FOR SOURCE</span>
+        <button id="settings-open" class="icon-button settings-button" type="button" aria-label="Open visualizer settings" aria-controls="settings-panel" aria-expanded="false" title="Visualizer settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14M5 12h14M5 17.5h14"/><circle cx="9" cy="6.5" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="17.5" r="2"/><path d="m18.4 3.7.45 1.1 1.15.45-1.15.45-.45 1.15-.45-1.15-1.15-.45 1.15-.45z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section id="top" class="stage">
+      <div class="stage-label stage-label-left"><span>01 / SIGNAL FIELD</span><b>REAL-TIME FREQUENCY</b></div>
+      <div class="stage-label stage-label-right"><span>INPUT SOURCE</span><b id="source-label">AUDIO INPUT</b></div>
+      <span class="sr-only" id="eyebrow">AUDIO VISUAL SYSTEM</span>
+      <div class="stage-message" id="message" aria-live="polite">Choose an audio input to begin.</div>
+      <div id="website-inputs" class="website-inputs" hidden>
+        <button id="file-button" class="source-button" type="button">OPEN AUDIO FILE</button>
+        <button id="mic-button" class="source-button" type="button">MICROPHONE</button>
+        <button id="share-button" class="source-button" type="button">SHARE TAB AUDIO</button>
+        <input id="file-input" type="file" accept="audio/*" hidden>
+        <audio id="local-audio" controls hidden></audio>
+      </div>
+    </section>
+
+    <footer class="controlbar">
+      <div class="control-left">
+        <span class="control-caption">VISUAL MODE</span>
+        <div class="mode-switch" role="group" aria-label="Visualization mode">
+          <button class="mode-button active" data-mode="heart" type="button">HEART</button>
+          <button class="mode-button" data-mode="spectrum" type="button">SPECTRUM</button>
+        </div>
+      </div>
+      <div class="control-center">
+        <button id="preview" class="text-button" type="button">PREVIEW</button>
+        <span class="control-separator"></span>
+        <button id="stop" class="text-button stop-button" type="button" disabled>STOP</button>
+      </div>
+      <div class="control-right">
+        <span class="version-label">0.1.46</span>
+        <button id="fullscreen" class="icon-button fullscreen-button" type="button" aria-label="Toggle fullscreen" title="Fullscreen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>
+        </button>
+      </div>
+    </footer>
+
+    <aside id="settings-panel" class="settings-panel" aria-hidden="true">
+      <div class="settings-head">
+        <div><span class="settings-kicker">TUNING PANEL</span><h2>Visualizer settings</h2></div>
+        <button id="settings-close" class="icon-button" type="button" aria-label="Close settings">×</button>
+      </div>
+      <p class="settings-intro">Tune how the signal moves on screen. Bass hits launch a travelling ripple through the spectrum; playback volume is unchanged.</p>
+      <div class="settings-group">
+        <div class="settings-group-title">AUDIO RESPONSE</div>
+        <label class="slider-row"><span><b>Overall sensitivity</b><small>Raises quiet details across the full spectrum</small></span><output id="sensitivity-value">1.4×</output><input id="sensitivity" type="range" min="0.5" max="2.5" step="0.05" value="1.35"></label>
+        <label class="select-row"><span><b>Spectrum bar count</b><small>Higher values create a denser display; 256/320 interpolate the measured bands</small></span><select id="spectrum-bars"><option value="48">48 bars</option><option value="64" selected>64 bars</option><option value="96">96 bars</option><option value="128">128 bars</option><option value="160">160 bars</option><option value="192">192 bars</option><option value="256">256 bars</option><option value="320">320 bars</option></select></label>
+      </div>
+      <div class="settings-group">
+        <div class="settings-group-title">MOTION</div>
+        <label class="slider-row"><span><b>Beat impact</b><small>Strength of each detected beat</small></span><output id="beat-impact-value">2.1×</output><input id="beat-impact" type="range" min="0.5" max="4" step="0.1" value="2.1"></label>
+        <label class="slider-row"><span><b>Beat sensitivity</b><small>Higher values detect softer transients</small></span><output id="beat-sensitivity-value">1.3×</output><input id="beat-sensitivity" type="range" min="0.5" max="2.5" step="0.05" value="1.25"></label>
+        <label class="slider-row"><span><b>Smoothing</b><small>Higher values create softer movement</small></span><output id="smoothing-value">30%</output><input id="smoothing" type="range" min="0" max="0.9" step="0.05" value="0.3"></label>
+      </div>
+      <div class="settings-group">
+        <div class="settings-group-title">VISUAL & INTERACTION FX</div>
+        <label class="switch-row" for="sakuga-fx"><span><b>Sakuga interaction FX</b><small>Anime-style impact bursts, smoke and shards when you use controls.</small></span><input id="sakuga-fx" type="checkbox"><span class="switch-ui" aria-hidden="true"></span></label>
+      </div>
+      <div class="settings-group">
+        <div class="settings-group-title">ACCESSIBILITY</div>
+        <label class="switch-row" for="reduce-motion"><span><b>Reduce interface motion</b><small>Disables interface choreography and Sakuga interaction effects. Music-driven motion remains active.</small></span><input id="reduce-motion" type="checkbox"><span class="switch-ui" aria-hidden="true"></span></label>
+      </div>
+      <div class="settings-group">
+        <div class="settings-group-title">RENDER QUALITY</div>
+        <label class="select-row"><span><b>Quality preset</b><small>Lower quality can help older GPUs</small></span><select id="quality"><option value="performance">Performance</option><option value="balanced" selected>Balanced</option><option value="high">High</option></select></label>
+      </div>
+      <div class="settings-actions"><button id="settings-reset" class="reset-button" type="button">RESET DEFAULTS</button><span>Saved locally on this device</span></div>
+    </aside>
+    <button id="settings-scrim" class="settings-scrim" type="button" aria-label="Close settings" tabindex="-1"></button>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+</body>
+</html>
