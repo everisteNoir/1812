@@ -17,6 +17,7 @@ The app's version label stays `0.1.46`.
 ### General
 - Fixed rendering at half rate on 60 Hz screens with the Balanced preset.
 - Glows are rendered at quarter resolution (`src/render/softGlow.mjs`) to lighten each frame on integrated GPUs.
+- Added a Glow effects setting: Full (default), Light (pre-rendered glow images) or Off.
 
 ## Build 1 (v0.1.0 – v0.1.46, up to 2026-12-15)
 

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-import { paintWithGlow } from "../../render/softGlow.mjs";
+import { paintWithGlow, stampColumnGlow } from "../../render/softGlow.mjs";
 import { clamp, DEFAULTS, QUALITY } from "../../core/config.mjs";
 import {
   DYNAMIC_RANGE_POWER,
@@ -1183,9 +1183,10 @@ export function drawSpectrum(ctx, state, _time = 0, deltaSeconds = 1 / 48) {
   const bloom = ctx.createRadialGradient(width * 0.5, baseline, 0, width * 0.5, baseline, Math.max(1, width * (0.34 + bass * 0.18)));
   bloom.addColorStop(0, `rgba(255,78,157,${0.03 + bass * 0.17})`);
   bloom.addColorStop(1, "rgba(255,78,157,0)");
+  const glow = state.settings?.glow || "full";
   ctx.globalCompositeOperation = "lighter";
   ctx.fillStyle = bloom;
-  ctx.fillRect(0, 0, width, height);
+  if (glow === "full") ctx.fillRect(0, 0, width, height);
 
   // Rising sparks: faster and brighter on bass, still while there is no signal.
   const quality = QUALITY[state.settings?.quality] || QUALITY.balanced;
@@ -1209,7 +1210,14 @@ export function drawSpectrum(ctx, state, _time = 0, deltaSeconds = 1 / 48) {
 
   // Solid bars with one bass-reactive shadow bloom.
   const blur = MIN_GLOW + (MAX_GLOW - MIN_GLOW) * Math.max(bass * 0.5, kick);
-  paintWithGlow(ctx, width, height, (target, blurScale) => {
+  if (glow === "light") {
+    for (let index = 0; index < count; index += 1) {
+      const size = barPixels(index);
+      if (size <= MIN_BAR_HEIGHT) continue;
+      stampColumnGlow(ctx, start + index * (barWidth + gap), baseline - size, barWidth, size, 0.35 + kick * 0.5);
+    }
+  }
+  paintWithGlow(ctx, width, height, glow === "full", (target, blurScale) => {
     // Beams and halos are soft, so they only go into the low-resolution glow layer.
     if (blurScale) drawColumnGlow(target, cache.heights, kick, start, barWidth, gap, baseline, maxHeight, color);
     traceBarRow(target, count, start, barWidth, gap, (index) => baseline - barPixels(index), barPixels, corners);

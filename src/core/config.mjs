@@ -25,7 +25,8 @@ export const DEFAULTS = Object.freeze({
   smoothing: 0.3,
   quality: "balanced",
   reduceMotion: false,
-  sakugaFx: true
+  sakugaFx: true,
+  glow: "full"
 });
 
 export const QUALITY = Object.freeze({
@@ -53,7 +54,9 @@ export function loadSettings() {
       ...saved,
       spectrumBars: SPECTRUM_BAR_OPTIONS.includes(requestedBars) ? requestedBars : DEFAULTS.spectrumBars,
       reduceMotion: saved.reduceMotion === true,
-      sakugaFx: saved.sakugaFx !== false
+      sakugaFx: saved.sakugaFx !== false,
+      // Older saves stored a boolean.
+      glow: saved.glow === false || saved.glow === "off" ? "off" : saved.glow === "light" ? "light" : "full"
     };
   };
   try {

@@ -701,6 +701,10 @@ function loadAnimeEngine() {
       state.settings.spectrumBars = SPECTRUM_BAR_OPTIONS.includes(selected) ? selected : DEFAULTS.spectrumBars;
       saveSettings();
     });
+    $("glow-fx").addEventListener("change", () => {
+      state.settings.glow = $("glow-fx").value;
+      saveSettings();
+    });
     $("sakuga-fx").addEventListener("change", () => {
       state.settings.sakugaFx = $("sakuga-fx").checked;
       saveSettings();
@@ -774,6 +778,7 @@ function loadAnimeEngine() {
     }
     $("quality").value = state.settings.quality;
     $("spectrum-bars").value = String(state.settings.spectrumBars);
+    $("glow-fx").value = state.settings.glow;
     $("sakuga-fx").checked = state.settings.sakugaFx;
     $("reduce-motion").checked = state.settings.reduceMotion;
     applyMotionPreference();

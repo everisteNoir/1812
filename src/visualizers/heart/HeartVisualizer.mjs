@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-import { paintWithGlow } from "../../render/softGlow.mjs";
+import { paintWithGlow, stampHalo } from "../../render/softGlow.mjs";
 import { clamp } from "../../core/config.mjs";
 import { createBarState, updateBarState } from "../spectrum/SpectrumVisualizer.mjs";
 
@@ -30,7 +30,7 @@ export class HeartVisualizer {
     this.time = 0;
   }
 
-  drawStrings(cx, cy, scale, width, height, palette, beat) {
+  drawStrings(cx, cy, scale, width, height, palette, beat, glow) {
     const { heights } = this.wave;
     const inner = 13 * scale;
     const span = Math.max(0, width * 0.5 - inner);
@@ -62,10 +62,16 @@ export class HeartVisualizer {
       target.globalAlpha = string.alpha;
       target.shadowBlur = (stringIndex ? 6 : 12 + beat * 22) * blurScale;
       target.stroke();
+      // Light glow: one wide faint stroke under the leading string.
+      if (glow === "light" && !stringIndex) {
+        target.lineWidth = string.width * 4;
+        target.globalAlpha = 0.16 + beat * 0.14;
+        target.stroke();
+      }
     });
     target.restore();
     };
-    paintWithGlow(this.ctx, width, height, paint);
+    paintWithGlow(this.ctx, width, height, glow === "full", paint);
   }
 
   resize(samples = 192) {
@@ -120,13 +126,15 @@ export class HeartVisualizer {
     palette.addColorStop(0.5, "#d777f0");
     palette.addColorStop(1, "#9d8cff");
 
-    this.drawStrings(cx, cy, scale, width, height, palette, beat);
+    const glow = state.settings?.glow || "full";
+    this.drawStrings(cx, cy, scale, width, height, palette, beat, glow);
 
     // Audio never changes the heart contour shape; only its size pulses with the bass.
     const fill = ctx.createRadialGradient(cx, cy - scale * 3, 0, cx, cy, scale * 18);
     fill.addColorStop(0, "#ff74bd");
     fill.addColorStop(1, "#8a43c4");
-    paintWithGlow(ctx, width, height, (target, blurScale) => {
+    if (glow === "light") stampHalo(ctx, cx, cy - scale, scale * 26, 0.45 + beat * 0.45);
+    paintWithGlow(ctx, width, height, glow === "full", (target, blurScale) => {
       this.traceHeart(cx, cy, scale, target);
       target.save();
       target.fillStyle = fill;
