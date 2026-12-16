@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+import { paintWithGlow } from "../../render/softGlow.mjs";
 import { clamp } from "../../core/config.mjs";
 import { createBarState, updateBarState } from "../spectrum/SpectrumVisualizer.mjs";
 
@@ -30,18 +31,18 @@ export class HeartVisualizer {
   }
 
   drawStrings(cx, cy, scale, width, height, palette, beat) {
-    const { ctx } = this;
     const { heights } = this.wave;
     const inner = 13 * scale;
     const span = Math.max(0, width * 0.5 - inner);
     const startY = cy - scale * 2;
-    ctx.save();
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.strokeStyle = palette;
-    ctx.shadowColor = "#ff4fae";
+    const paint = (target, blurScale) => {
+    target.save();
+    target.lineCap = "round";
+    target.lineJoin = "round";
+    target.strokeStyle = palette;
+    target.shadowColor = "#ff4fae";
     STRINGS.forEach((string, stringIndex) => {
-      ctx.beginPath();
+      target.beginPath();
       for (const side of [1, -1]) {
         for (let step = 0; step <= STRING_POINTS; step += 1) {
           const along = step / STRING_POINTS;
@@ -53,16 +54,18 @@ export class HeartVisualizer {
           const phase = along * string.waves - this.time * string.speed + stringIndex * 1.7;
           const y = startY + Math.sin(phase) * envelope * (0.05 + level) * height * 0.2 * string.height * (0.75 + beat * 0.5);
           const x = cx + side * (inner + along * span);
-          if (step === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+          if (step === 0) target.moveTo(x, y);
+          else target.lineTo(x, y);
         }
       }
-      ctx.lineWidth = string.width;
-      ctx.globalAlpha = string.alpha;
-      ctx.shadowBlur = stringIndex ? 6 : 12 + beat * 22;
-      ctx.stroke();
+      target.lineWidth = string.width;
+      target.globalAlpha = string.alpha;
+      target.shadowBlur = (stringIndex ? 6 : 12 + beat * 22) * blurScale;
+      target.stroke();
     });
-    ctx.restore();
+    target.restore();
+    };
+    paintWithGlow(this.ctx, width, height, paint);
   }
 
   resize(samples = 192) {
@@ -87,8 +90,8 @@ export class HeartVisualizer {
     }
   }
 
-  traceHeart(cx, cy, scale) {
-    const { ctx, contour } = this;
+  traceHeart(cx, cy, scale, ctx = this.ctx) {
+    const { contour } = this;
     ctx.beginPath();
     for (let index = 0; index <= contour.length; index += 1) {
       const point = contour[index % contour.length];
@@ -120,21 +123,24 @@ export class HeartVisualizer {
     this.drawStrings(cx, cy, scale, width, height, palette, beat);
 
     // Audio never changes the heart contour shape; only its size pulses with the bass.
-    this.traceHeart(cx, cy, scale);
     const fill = ctx.createRadialGradient(cx, cy - scale * 3, 0, cx, cy, scale * 18);
     fill.addColorStop(0, "#ff74bd");
     fill.addColorStop(1, "#8a43c4");
-    ctx.save();
-    ctx.fillStyle = fill;
-    ctx.shadowColor = "#ff4fae";
-    ctx.shadowBlur = 20 + beat * 55;
-    ctx.fill();
-    // The heart lights up on the beat.
-    ctx.globalCompositeOperation = "lighter";
-    ctx.fillStyle = "#ff9ccf";
-    ctx.globalAlpha = beat * 0.3;
-    ctx.fill();
-    ctx.restore();
+    paintWithGlow(ctx, width, height, (target, blurScale) => {
+      this.traceHeart(cx, cy, scale, target);
+      target.save();
+      target.fillStyle = fill;
+      target.shadowColor = "#ff4fae";
+      target.shadowBlur = (20 + beat * 55) * blurScale;
+      target.fill();
+      // The heart lights up on the beat.
+      target.shadowBlur = 0;
+      target.globalCompositeOperation = "lighter";
+      target.fillStyle = "#ff9ccf";
+      target.globalAlpha = beat * 0.3;
+      target.fill();
+      target.restore();
+    });
   }
 }
 

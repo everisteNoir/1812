@@ -20,6 +20,7 @@ Both modes read an unsmoothed `AnalyserNode` (FFT 4096) once per rendered frame 
 - Bar heights come from real frequency bands.
 - The heart shape never changes; only its size and light follow the music.
 - Keep `ctx.shadowBlur` reset to zero at the end of the render pass.
+- Do not put a full-size `shadowBlur` on wide shapes; use `paintWithGlow`.
 - Keep Chromium Share Tab Audio, local-file input and the experimental Firefox adapter paths intact.
 - Reduce Motion must not stop music-reactive Heart or Spectrum animation.
 

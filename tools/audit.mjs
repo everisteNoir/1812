@@ -114,7 +114,7 @@ const activeSpectrumDraw = drawStart >= 0 && drawEnd > drawStart
 if (!activeSpectrumDraw.includes('updateBarState(cache, state, dt)') || !spectrumRenderer.includes('readSpectrumLevels(state.spectrumDb')) {
   fail('Spectrum bars must follow measured frequency bands through the filter and spring motion.');
 }
-if (!activeSpectrumDraw.includes('ctx.shadowColor = glowColor') || !activeSpectrumDraw.includes('ctx.shadowBlur = 0')) {
+if (!activeSpectrumDraw.includes('target.shadowColor = glowColor') || !activeSpectrumDraw.includes('ctx.shadowBlur = 0')) {
   fail('Spectrum glow must use the palette shadow bloom and reset blur after rendering.');
 }
 if (spectrumRenderer.includes('separateAdjacentBarHeights')) fail('Artificial adjacent-bar height separation must not break the natural continuous spectrum contour.');

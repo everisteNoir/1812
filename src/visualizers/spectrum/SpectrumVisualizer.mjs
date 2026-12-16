@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+import { paintWithGlow } from "../../render/softGlow.mjs";
 import { clamp, DEFAULTS, QUALITY } from "../../core/config.mjs";
 import {
   DYNAMIC_RANGE_POWER,
@@ -1206,16 +1207,19 @@ export function drawSpectrum(ctx, state, _time = 0, deltaSeconds = 1 / 48) {
   ctx.fillStyle = "rgba(255,199,225,.9)";
   ctx.fillRect(start, baseline, drawnWidth, 1);
 
-  drawColumnGlow(ctx, cache.heights, kick, start, barWidth, gap, baseline, maxHeight, color);
-
   // Solid bars with one bass-reactive shadow bloom.
-  traceBarRow(ctx, count, start, barWidth, gap, (index) => baseline - barPixels(index), barPixels, corners);
-  ctx.fillStyle = color;
-  ctx.globalAlpha = 0.86;
-  ctx.shadowColor = glowColor;
-  ctx.shadowBlur = MIN_GLOW + (MAX_GLOW - MIN_GLOW) * Math.max(bass * 0.5, kick);
-  ctx.fill();
-  ctx.shadowBlur = 0;
+  const blur = MIN_GLOW + (MAX_GLOW - MIN_GLOW) * Math.max(bass * 0.5, kick);
+  paintWithGlow(ctx, width, height, (target, blurScale) => {
+    // Beams and halos are soft, so they only go into the low-resolution glow layer.
+    if (blurScale) drawColumnGlow(target, cache.heights, kick, start, barWidth, gap, baseline, maxHeight, color);
+    traceBarRow(target, count, start, barWidth, gap, (index) => baseline - barPixels(index), barPixels, corners);
+    target.fillStyle = color;
+    target.globalAlpha = 0.86;
+    target.shadowColor = glowColor;
+    target.shadowBlur = blur * blurScale;
+    target.fill();
+    target.shadowBlur = 0;
+  });
 
   const sheen = ctx.createLinearGradient(0, baseline - maxHeight, 0, baseline);
   sheen.addColorStop(0, "rgba(255,255,255,.55)");
